@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/ahmetozer/argo-guard/internal/render"
+	argocdv1alpha1 "github.com/argoproj/argo-cd/v3/pkg/apis/application/v1alpha1"
 )
 
 // fakePolicyRoot writes a guard.yaml so Select returns the global bundle.
@@ -379,7 +380,7 @@ metadata: {name: payment-api, namespace: payments}
 	d.Transition.LastSuccessfulSource = func(string) (SyncedSource, bool, error) {
 		return SyncedSource{
 			RepoURL: "https://git.example/payments.git", Revision: "aaaa", Path: "deploy/prod",
-			Destination: Destination{Server: "https://prod.example", Namespace: "payments"},
+			Destination: argocdv1alpha1.ApplicationDestination{Server: "https://prod.example", Namespace: "payments"},
 		}, true, nil
 	}
 	d.Transition.RenderRevision = func(string, string, string) ([]byte, []render.Resource, error) {
@@ -402,13 +403,13 @@ metadata: {name: payment-api, namespace: payments}
 		}
 		var data struct {
 			Transition struct {
-				ApplicationName  string           `json:"applicationName"`
-				Destination      Destination      `json:"destination"`
-				PreviousRevision string           `json:"previousRevision"`
-				CurrentRevision  string           `json:"currentRevision"`
-				Changes          []map[string]any `json:"changes"`
-				BeforeResources  []map[string]any `json:"beforeResources"`
-				AfterResources   []map[string]any `json:"afterResources"`
+				ApplicationName  string                                `json:"applicationName"`
+				Destination      argocdv1alpha1.ApplicationDestination `json:"destination"`
+				PreviousRevision string                                `json:"previousRevision"`
+				CurrentRevision  string                                `json:"currentRevision"`
+				Changes          []map[string]any                      `json:"changes"`
+				BeforeResources  []map[string]any                      `json:"beforeResources"`
+				AfterResources   []map[string]any                      `json:"afterResources"`
 			} `json:"transition"`
 		}
 		if err := json.Unmarshal(raw, &data); err != nil {

@@ -136,14 +136,10 @@ func run(args []string) (code int) {
 				}
 				source, found, err := client.LastSuccessfulSource(appName)
 				return generate.SyncedSource{
-					RepoURL:  source.RepoURL,
-					Revision: source.Revision,
-					Path:     source.Path,
-					Destination: generate.Destination{
-						Server:    source.Destination.Server,
-						Name:      source.Destination.Name,
-						Namespace: source.Destination.Namespace,
-					},
+					RepoURL:     source.RepoURL,
+					Revision:    source.Revision,
+					Path:        source.Path,
+					Destination: source.Destination,
 				}, found, err
 			},
 			// The checkout lands under workDir alongside the per-phase policy

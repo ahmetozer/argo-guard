@@ -17,6 +17,7 @@ import (
 	"github.com/ahmetozer/argo-guard/internal/repourl"
 	"github.com/ahmetozer/argo-guard/internal/transition"
 	"github.com/ahmetozer/argo-guard/internal/trust"
+	argocdv1alpha1 "github.com/argoproj/argo-cd/v3/pkg/apis/application/v1alpha1"
 )
 
 type Deps struct {
@@ -50,13 +51,7 @@ type SyncedSource struct {
 	RepoURL     string
 	Revision    string
 	Path        string
-	Destination Destination
-}
-
-type Destination struct {
-	Server    string `json:"server"`
-	Name      string `json:"name"`
-	Namespace string `json:"namespace"`
+	Destination argocdv1alpha1.ApplicationDestination
 }
 
 const (
