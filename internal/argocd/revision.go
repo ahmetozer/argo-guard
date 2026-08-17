@@ -13,6 +13,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	argocdv1alpha1 "github.com/argoproj/argo-cd/v3/pkg/apis/application/v1alpha1"
 )
 
 const (
@@ -68,37 +70,11 @@ func NewInCluster(namespace string) (*Client, error) {
 	return New("https://"+net.JoinHostPort(host, port), namespace, strings.TrimSpace(string(token)), httpClient), nil
 }
 
-type application struct {
-	Spec struct {
-		RevisionHistoryLimit *int64      `json:"revisionHistoryLimit"`
-		Destination          Destination `json:"destination"`
-	} `json:"spec"`
-	Status struct {
-		History []struct {
-			Revision  string   `json:"revision"`
-			Revisions []string `json:"revisions"`
-			Source    struct {
-				RepoURL string `json:"repoURL"`
-				Path    string `json:"path"`
-			} `json:"source"`
-		} `json:"history"`
-	} `json:"status"`
-}
-
-// Destination is the target recorded on the trusted Argo CD Application.
-// Either Server or Name identifies the cluster; Namespace is the requested
-// destination namespace.
-type Destination struct {
-	Server    string `json:"server"`
-	Name      string `json:"name"`
-	Namespace string `json:"namespace"`
-}
-
 type SourceRevision struct {
 	RepoURL     string
 	Revision    string
 	Path        string
-	Destination Destination
+	Destination argocdv1alpha1.ApplicationDestination
 }
 
 // LastSuccessfulSource returns the newest successfully deployed Git source.
@@ -127,7 +103,7 @@ func (c *Client) LastSuccessfulSource(appName string) (source SourceRevision, fo
 		return SourceRevision{}, false, fmt.Errorf("get Argo CD Application %s/%s: HTTP %d: %s", c.namespace, appName, resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 
-	var app application
+	var app argocdv1alpha1.Application
 	if err := json.NewDecoder(resp.Body).Decode(&app); err != nil {
 		return SourceRevision{}, false, fmt.Errorf("decode Argo CD Application %s/%s: %w", c.namespace, appName, err)
 	}
